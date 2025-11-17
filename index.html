@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de Aritmética - Cantidad Variable</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+        /* Sección de configuración para el input */
+        .config-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #e9f0f9;
+        }
+        .config-section label {
+            font-weight: bold;
+            color: #333;
+            margin-right: 10px;
+        }
+        .config-section input[type="number"] {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #999;
+            text-align: center;
+        }
+        .config-section button {
+            padding: 8px 15px;
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .config-section button:hover {
+            background-color: #e0a800;
+        }
+
+        /* Estilos de Preguntas */
+        .question-block {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #212529;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* Estilos de Botones de Calificación y Envío */
+        .button-group {
+            margin-top: 20px;
+        }
+        .button-group button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+        #calculateBtn {
+            background-color: #28a745;
+            color: white;
+        }
+        #calculateBtn:hover {
+            background-color: #218838;
+        }
+        #sendBtn {
+            background-color: #007bff;
+            color: white;
+            display: none;
+        }
+        #sendBtn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos de Resultados */
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        .correct {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .correct-answer {
+            color: #155724;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Examen de Aritmética</h1>
+    <p style="text-align: center; font-weight: bold;">Banco total de preguntas: <span id="totalQuestionsAvailable" style="color: #007bff;">100</span>.</p>
+    
+    <div class="config-section">
+        <label for="numQuestions">Número de preguntas a evaluar:</label>
+        <input type="number" id="numQuestions" value="20" min="1" max="100" style="width: 80px; text-align: center;">
+        <button type="button" onclick="generateQuiz()">Cargar Nuevo Examen</button>
+    </div>
+
+    <p style="text-align: center; font-weight: bold;">Preguntas cargadas: <span id="currentLoadedQuestions" style="color: #dc3545;">20</span>.</p>
+    
+    <form id="quizForm">
+        </form>
+    
+    <div class="button-group">
+        <button type="button" id="calculateBtn" onclick="calculateScore()">Calificar Examen</button>
+        <button type="button" id="sendBtn" onclick="sendResults()">Enviar Resultados a rjhimyaa@gmailcom</button>
+    </div>
+    
+    <div id="results" class="results"></div>
+</div>
+
+<script>
+    // Correo de destino
+    const DESTINATION_EMAIL = "rjhimyaa@gmailcom";
+
+    // ***************************************************************
+    // 1. BANCO DE 100 PREGUNTAS (Extraídas de ARITMETICA.pdf)
+    // ***************************************************************
+    const quizData = [
+        { id: 1, question: "Escribir por extensión el siguiente conjunto 𝐴 = {𝑥 ∈ ℕ 𝑡𝑎𝑙 𝑞𝑢𝑒 1 < 𝑥 ≤ 8 }", options: ["𝐴 = {1,3}", "𝐴 = {2,3,4,5,6,7,8}", "𝐴 = {5,6,7,8}", "𝐴 = {∅}"], correctAnswer: "𝐴 = {2,3,4,5,6,7,8}" },
+        { id: 2, question: "Escribir por extensión el siguiente conjunto 𝐵 = {𝑥 ∈ ℕ 𝑡𝑎𝑙 𝑞𝑢𝑒 − 1 < 𝑥 ≤ 3 }", options: ["𝐵 = {1,2,3}", "𝐵 = {−1,0,1,2,3}", "𝐵 = {2,3}", "𝐵 = {−3, −2, −1,0}"], correctAnswer: "𝐵 = {1,2,3}" },
+        { id: 3, question: "Escribir por extensión el siguiente conjunto potencia de 𝐷 = {𝑎, 𝑒, 𝑖}", options: ["𝑃(𝐷) = {∅, {𝑎}, {𝑒}, {𝑖}, {𝑎, 𝑒}, {𝑎, 𝑖}, {𝑒, 𝑖}, 𝐷}", "𝑃(𝐷) = {∅, {𝑎}, {𝑒}, {𝑖}, {𝑜}, {𝑢}, {𝑎, 𝑒}, {𝑒, 𝑖}, 𝐷}", "𝑃(𝐷) = {{𝑎}, {𝑒}, {𝑖}, {𝑎, 𝑖}, {𝑒, 𝑖}, 𝐷}", "Ninguno"], correctAnswer: "𝑃(𝐷) = {∅, {𝑎}, {𝑒}, {𝑖}, {𝑎, 𝑒}, {𝑎, 𝑖}, {𝑒, 𝑖}, 𝐷}" },
+        { id: 4, question: "Sean los conjuntos 𝐴 = {1,2,3,5} y 𝐵 = {3,4,5,6,7}, escribir 𝐴 ∪ 𝐵", options: ["𝐴 ∪ 𝐵 = {2,4,6,8}", "𝐴 ∪ 𝐵 = {1,2,3,4,7}", "𝐴 ∪ 𝐵 = {1,2,3,4,5,6,7}", "𝐴 ∪ 𝐵 = {1,2,3,4,7}"], correctAnswer: "𝐴 ∪ 𝐵 = {1,2,3,4,5,6,7}" },
+        { id: 5, question: "Escribir por extensión el siguiente conjunto 𝐵 = {𝑥 ∈ ℤ 𝑡𝑎𝑙 𝑞𝑢𝑒 𝑥3 = 𝑥 }", options: ["𝐵 = {1, −1}", "𝐵 = {0,1,2,3}", "𝐵 = {−1,0,1}", "𝐵 = {∅, 3}"], correctAnswer: "𝐵 = {−1,0,1}" },
+        { id: 6, question: "Para cualesquiera conjuntos B y D, a que es igual la siguiente expresión (𝐵 ∪ 𝐷𝑐) ∩ (𝐵 ∪ 𝐷)", options: ["𝐵 ∪ 𝐷", "D", "𝐵 ∩ 𝐵𝑐", "B"], correctAnswer: "B" },
+        { id: 7, question: "Dados los conjuntos, A y B, tales que 𝐴 ∪ 𝐵 tiene 20 elementos y 𝐴 ∩ 𝐵 tiene 5 elementos. ¿Cuántos elementos tiene 𝐴 △ 𝐵?", options: ["25", "4", "15", "10"], correctAnswer: "10" },
+        { id: 8, question: "Escribir por extensión el siguiente conjunto 𝐶 = {𝑥 ∈ ℤ 𝑡𝑎𝑙 𝑞𝑢𝑒 (𝑥 + 1)2 = 4 }", options: ["C={3,4,1}", "C={∅,1}", "C={1}", "C={1,-3}"], correctAnswer: "C={1,-3}" },
+        { id: 9, question: "Sean los conjuntos universo 𝑈 = {1,2,3,4,5,6}, 𝐴 = {2,4,5,6} y 𝐵 = {1,3,4,5}, encontrar la diferencia simétrica 𝐴 △ 𝐵.", options: ["𝐴 △ 𝐵 = {2,3,4,5}", "𝐴 △ 𝐵 = {1,2,3,6}", "𝐴 △ 𝐵 = {2,4,6}", "𝐴 △ 𝐵 = {1,2,3,5}"], correctAnswer: "𝐴 △ 𝐵 = {1,2,3,6}" },
+        { id: 10, question: "Sean los conjuntos universo 𝑈 = {−2, −1,0,1,2,3,4,5,6,7,8,9}, 𝐴 = {𝑥 ∈ 𝑈 𝑡𝑎𝑙 𝑞𝑢𝑒 𝑥3 = 𝑥} y 𝐵 = {𝑥 ∈ 𝑈 𝑡𝑎𝑙 𝑞𝑢𝑒 𝑥2 ∈ 𝑈}, calcular el cardinal 𝜂(𝐴 ∪ 𝐵).", options: ["𝜂(𝐴 ∪ 𝐵) = 13", "𝜂(𝐴 ∪ 𝐵) = 5", "𝜂(𝐴 ∪ 𝐵) = 8", "η(A ∪ B) = 3"], correctAnswer: "𝜂(𝐴 ∪ 𝐵) = 8" },
+        { id: 11, question: "¿Qué forman diez decenas?", options: ["𝑈𝑛𝑎 𝑐𝑒𝑛𝑡𝑒𝑛𝑎", "𝑈𝑛𝑎 𝑑𝑒𝑐𝑒𝑛𝑎", "𝑈𝑛 𝑚𝑖𝑙𝑙𝑎𝑟", "𝑈𝑛 𝑚𝑖𝑙𝑙𝑜𝑛"], correctAnswer: "𝑈𝑛𝑎 𝑐𝑒𝑛𝑡𝑒𝑛𝑎" },
+        { id: 12, question: "¿Qué forman diez centenas?", options: ["𝑈𝑛𝑎 𝑐𝑒𝑛𝑡𝑒𝑛𝑎", "𝑈𝑛𝑎 𝑑𝑒𝑐𝑒𝑛𝑎", "𝑈𝑛 𝑚𝑖𝑙𝑙𝑜𝑛", "𝑈𝑛 𝑚𝑖𝑙𝑙𝑎𝑟"], correctAnswer: "𝑈𝑛 𝑚𝑖𝑙𝑙𝑎𝑟" },
+        { id: 13, question: "¿En cuántas unidades cambia el número 1362, cambiando el 3 con el 2?", options: ["32 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "99 unidades", "65 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "100 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠"], correctAnswer: "99 unidades" },
+        { id: 14, question: "¿En cuántas unidades cambia el número 4537, cambiando el 7 con el 3?", options: ["4 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "10 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "36 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "58 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠"], correctAnswer: "36 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠" },
+        { id: 15, question: "¿En cuántas unidades cambia el número 2378, cambiando el 3 con el 8?", options: ["495 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "27 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "65 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠", "150 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠"], correctAnswer: "495 𝑢𝑛𝑖𝑑𝑎𝑑𝑒𝑠" },
+        { id: 16, question: "Convertir 123 al sistema binario", options: ["1110012", "1100112", "1111012", "111100112"], correctAnswer: "1111012" },
+        { id: 17, question: "Convertir 57 al sistema binario", options: ["111110012", "1110012", "11012", "10012"], correctAnswer: "1110012" },
+        { id: 18, question: "Convertir 111012 al sistema decimal", options: ["100", "43", "29", "19"], correctAnswer: "29" },
+        { id: 19, question: "Convertir 11012 al sistema decimal", options: ["13", "54", "69", "43"], correctAnswer: "13" },
+        { id: 20, question: "Qué número en el sistema decimal representa el número romano 𝐿𝑉𝐼𝐼𝐼", options: ["75", "58", "23", "17"], correctAnswer: "58" },
+        { id: 21, question: "Qué número en el sistema decimal representa el número romano 𝐶𝐶𝐶𝑋𝑋𝑋𝐼𝐼𝐼", options: ["33", "45", "13", "333"], correctAnswer: "333" },
+        { id: 22, question: "Qué número en el sistema decimal representa el número romano 𝐷𝐶𝐼𝐼𝐼", options: ["603", "423", "125", "63"], correctAnswer: "603" },
+        { id: 23, question: "Qué número en el sistema decimal representa el número romano 𝐶𝑀𝑋𝐿𝑉", options: ["123", "5", "945", "34"], correctAnswer: "945" },
+        { id: 24, question: "Qué número en el sistema romano representa el número decimal 195", options: ["𝑋𝑉", "𝐶𝐼𝐼𝐼", "𝐶𝑋𝑉", "𝐶𝑋𝐶𝑉"], correctAnswer: "𝐶𝑋𝑉" },
+        { id: 25, question: "Qué número en el sistema romano representa el número decimal 343", options: ["𝐶𝑋𝐿𝐼𝐼𝐼", "𝐶𝑉", "𝐶𝐶𝐶𝑋𝐿𝐼𝐼𝐼", "𝐶𝐶𝐶𝑋𝐿𝐼𝐼"], correctAnswer: "𝐶𝐶𝐶𝑋𝐿𝐼𝐼𝐼" },
+        { id: 26, question: "Si 𝑎 + 𝑏 + 𝑐 = 10. ¿Cuál sería la suma si 𝑎 aumenta 3, 𝑏 aumenta 5 y 𝑐 aumenta en 10?", options: ["𝟐𝟖", "15", "21", "40"], correctAnswer: "𝟐𝟖" },
+        { id: 27, question: "Si 𝑚 + 𝑛 = 52 ¿Cuál sería la suma si 𝑚 disminuye 4 y 𝑛 disminuye 6?", options: ["21", "42", "65", "23"], correctAnswer: "42" },
+        { id: 28, question: "Si 𝑥 + 𝑎 = 59 ¿Cuál sería la suma si 𝑥 aumenta 8 y 𝑎 disminuye 8?", options: ["75", "23", "13", "59"], correctAnswer: "59" },
+        { id: 29, question: "Si 𝑎 + 𝑏 + 𝑐 = 104 ¿Cuál será la suma (𝑥 + 5) + (𝑏 − 8) + (𝑐 + 9)?", options: ["110", "100", "90", "85"], correctAnswer: "110" },
+        { id: 30, question: "Simplificar √25 4 − √20 + √45 − √80:", options: ["√5", "−2√5", "−5√2", "2√7"], correctAnswer: "−2√5" },
+        { id: 31, question: "Simplificar √2𝑎6𝑏 3 − √16𝑎3𝑏 3 + √𝑎𝑏 3", options: ["√3𝑏 3 (𝑎 + 1)2", "√𝑏53 (𝑎 − 5)2", "√𝑏 3 (𝑎 − 1)3", "√2𝑏 3 (𝑎 − 1)2"], correctAnswer: "√𝑏 3 (𝑎 − 1)3" },
+        { id: 32, question: "Simplificar √7 + 4√3 + √11 − 6√2 + √2 − √3", options: ["5", "3√2", "7", "1 − √3"], correctAnswer: "5" },
+        { id: 33, question: "Racionalizar el denominador de: 4/(1−√2+√3)", options: ["√5 − 1", "√6 − √3", "√6 − √2 + 2", "√7 − √3"], correctAnswer: "√6 − √2 + 2" },
+        { id: 34, question: "Racionalizar el denominador de: 23/(√2+√3−√6)", options: ["7√2 + 5√3 + √6 + 12", "7√2 − 12", "5√2 − √3 + 2√6", "7√2 − √7 + 2"], correctAnswer: "7√2 + 5√3 + √6 + 12" },
+        { id: 35, question: "Efectuar la operación 40 + [25 − (3 + 2)]", options: ["43", "8", "17", "60"], correctAnswer: "60" },
+        { id: 36, question: "Efectuar la operación 60 + [(4 + 2) − 5]", options: ["23", "61", "80", "54"], correctAnswer: "61" },
+        { id: 37, question: "Efectuar la operación 250 + [(7 − 2) + (4 − 1) + (3 − 2)]", options: ["29", "59", "259", "232"], correctAnswer: "259" },
+        { id: 38, question: "Efectuar la operación 520 + [8 − 3 + {9 − (4 + 2 − 1)}]", options: ["529", "439", "540", "259"], correctAnswer: "529" },
+        { id: 39, question: "Efectuar la operación 856 + {19 − 3 − [6 + (5 − 3) − (2 + 1) + (5 − 3)]}", options: ["850", "765", "865", "195"], correctAnswer: "865" },
+        { id: 40, question: "Efectuar la operación [8 + (4 − 2)] + [9 − (3 + 1)]", options: ["25", "15", "13", "20"], correctAnswer: "15" },
+        { id: 41, question: "Efectuar la operación [(6 − 4) − (3 − 2)] − [(9 − 7) − (6 − 5)]", options: ["1", "−2", "2", "0"], correctAnswer: "0" },
+        { id: 42, question: "Efectuar la operación 8 + [9 − {6 − (5 − 4)}] + 14 − {11 − [7 − (3 − 2)]}", options: ["21", "15", "31", "7"], correctAnswer: "31" },
+        { id: 43, question: "Efectuar la operación 250 − [(6 + 4) − (3 − 1) + 2] + {16 − [(8 + 3) − (12 − 10)]}", options: ["210", "234", "247", "197"], correctAnswer: "247" },
+        { id: 44, question: "Efectuar la operación (7 − 5)4 + 3(4 − 2) + (8 − 2)5 − 2(11 − 10)", options: ["34", "42", "21", "13"], correctAnswer: "34" },
+        { id: 45, question: "Efectuar la operación (11 − 4)5 − 4(6 + 2) + 4(5 − 3) − 2(8 − 6)", options: ["5", "21", "13", "7"], correctAnswer: "13" },
+        { id: 46, question: "Efectuar la operación (3 + 2)(5 − 1) + (8 − 1)3 − 4(6 − 2)", options: ["15", "25", "27", "0"], correctAnswer: "27" },
+        { id: 47, question: "Efectuar la operación 3(9 − 2) + 2(5 − 1)(4 + 3) + 3(6 − 4)(8 − 7)", options: ["83", "23", "93", "45"], correctAnswer: "93" },
+        { id: 48, question: "Efectuar la operación 300 − 3(5 − 2) + (6 + 1)(9 − 3) + 4(8 + 1)", options: ["169", "215", "369", "67"], correctAnswer: "369" },
+        { id: 49, question: "Efectuar la operación 500 + 6(3 + 1) + (8 − 5)3 − 2(5 + 4)", options: ["245", "15", "225", "515"], correctAnswer: "515" },
+        { id: 50, question: "Efectuar la operación 150 ÷ (25 × 2) + 32 ÷ (8 × 2)", options: ["5", "−2", "1", "0"], correctAnswer: "1" },
+        { id: 51, question: "Efectuar la operación 200 ÷ (8 − 6)(5 − 3)", options: ["20", "200", "100", "50"], correctAnswer: "100" },
+        { id: 52, question: "Efectuar la operación (9 − 6) ÷ 3 + (15 − 3) ÷ (7 − 3) + (9 ÷ 3 )", options: ["13", "17", "7", "20"], correctAnswer: "7" },
+        { id: 53, question: "Efectuar la operación 8 ÷ 2 × 5 + (9 − 1) ÷ 8 − 3", options: ["18", "15", "23", "9"], correctAnswer: "18" },
+        { id: 54, question: "Efectuar la operación 500 − (31 − 6) ÷ 5 − 3 ÷ (4 − 1)", options: ["431", "512", "322", "494"], correctAnswer: "494" },
+        { id: 55, question: "Efectuar la operación (5 × 4 × 3) ÷ (15 − 3) + 18 ÷ (11 − 5)3", options: ["−4", "1", "14", "20"], correctAnswer: "14" },
+        { id: 56, question: "Efectuar la operación 2/3 + 5/6 − 1/12", options: ["1 5/12", "5/12", "8/12", "1"], correctAnswer: "1 5/12" },
+        { id: 57, question: "Efectuar la operación 7/12 + 5/9 − 4/24", options: ["-1", "2", "5", "35/36"], correctAnswer: "35/36" },
+        { id: 58, question: "Efectuar la operación 4/41 + 7/82 − 1/6", options: ["−2", "2/123", "2/15", "6/13"], correctAnswer: "2/15" },
+        { id: 59, question: "Efectuar la operación (28 ∙ 25) ÷ (210 ∙ 23)", options: ["1", "4", "10", "−2"], correctAnswer: "1" },
+        { id: 60, question: "Efectuar la operación (𝑎6 ∙ 𝑎5) ÷ (𝑎3 ∙ 𝑎)", options: ["𝑎4", "𝑎7", "𝑎11", "𝑎3"], correctAnswer: "𝑎7" },
+        { id: 61, question: "Efectuar la operación (𝑥 ∙ 𝑥6) ÷ (𝑥5 ∙ 𝑥2)", options: ["𝑥−2", "0", "𝑥3", "1"], correctAnswer: "𝑥−2" },
+        { id: 62, question: "Efectuar la operación (35 ∙ 36 ∙ 315) ÷ (39 ∙ 314)", options: ["3", "27", "9", "6"], correctAnswer: "9" },
+        { id: 63, question: "Efectuar la operación 𝑥30 ÷ (𝑥6 ∙ 𝑥5 ∙ 𝑥)", options: ["𝑥3", "𝑥30", "𝑥10", "𝑥18"], correctAnswer: "𝑥18" },
+        { id: 64, question: "Hallar el máximo común divisor de: 464, 812 𝑦 870", options: ["58", "43", "21", "79"], correctAnswer: "58" },
+        { id: 65, question: "Hallar el máximo común divisor de: 98, 294, 392 𝑦 1176", options: ["45", "23", "98", "67"], correctAnswer: "98" },
+        { id: 66, question: "Hallar el máximo común divisor de: 1560,2400, 5400 𝑦 6600", options: ["110", "120", "240", "20"], correctAnswer: "120" },
+        { id: 67, question: "Hallar el término desconocido en la proporción geométrica 8: 𝑥 ∷ 16: 4", options: ["𝑥 = −2/3", "𝑥 = 4", "𝑥 = 5", "𝑥 = 2"], correctAnswer: "𝑥 = 2" },
+        { id: 68, question: "Hallar el término desconocido en la proporción geométrica 𝑥: 0.04 ∷ 24: 0.4", options: ["𝑥 = 5.8", "𝑥 = 2.4", "𝑥 = 0.4", "𝑥 = 4"], correctAnswer: "𝑥 = 2.4" },
+        { id: 69, question: "Hallar el término desconocido en la proporción geométrica 1/3: 1/5 ∷ 𝑥: 2/3", options: ["𝑥 = 1 1/9", "𝑥 = 1/9", "𝑥 = −2/9", "𝑥 = −3"], correctAnswer: "𝑥 = 2/5" },
+        { id: 70, question: "Hallar el término desconocido en la proporción geométrica 1/12: 3 1/6 ∷ 2/3: 𝑥", options: ["𝑥 = 5/3", "𝑥 = −2", "𝑥 = 5 1/3", "𝑥 = 4"], correctAnswer: "𝑥 = 5 1/3" },
+        { id: 71, question: "Hallar el término desconocido en la proporción geométrica 𝑥: 1/5 ∷ 6: 2", options: ["𝑥 = 8", "𝑥 = 2/7", "𝑥 = −1", "𝑥 = 3/5"], correctAnswer: "𝑥 = 3/5" },
+        { id: 72, question: "Hallar el término desconocido en la proporción geométrica 5: 1/2 ∷ 𝑥: 0.04", options: ["𝑥 = 3/4", "𝑥 = 0.4", "𝑥 = −1", "𝑥 = 7"], correctAnswer: "𝑥 = 0.4" },
+        { id: 73, question: "Hallar el término desconocido en la proporción geométrica 1/3: 2/5 ∷ 4.25: 𝑥", options: ["𝑥 = 5 1/10", "𝑥 = 1/10", "𝑥 = 5/10", "𝑥 = 2 1/10"], correctAnswer: "𝑥 = 2 1/10" },
+        { id: 74, question: "Hallar el término desconocido en la proporción geométrica 16 ∶ 𝑥 ∷ 𝑥 ∶ 25", options: ["𝑥 = −4", "𝑥 = 5", "𝑥 = 20", "𝑥 = 1/20"], correctAnswer: "𝑥 = 20" },
+        { id: 75, question: "Hallar el término desconocido en la proporción geométrica 0.49 ∶ 𝑥 ∷ 𝑥 ∶ 0.64", options: ["𝑥 = −1", "𝑥 = 56", "𝑥 = 6", "𝑥 = 0.56"], correctAnswer: "𝑥 = 0.56" },
+        { id: 76, question: "Hallar el término desconocido en la proporción geométrica 1/4: 𝑥 ∷ 𝑥: 9/16", options: ["𝑥 = 3/8", "𝑥 = 3/8", "𝑥 = 3/8", "𝑥 = 3/8"], correctAnswer: "𝑥 = 3/8" },
+        { id: 77, question: "Hallar el término desconocido en la proporción geométrica 2.25 ∶ 𝑥 ∷ 𝑥 ∶ 1.69", options: ["𝑥 = 0", "𝑥 = 2", "𝑥 = 1.95", "𝑥 = −2"], correctAnswer: "𝑥 = 1.95" },
+        { id: 78, question: "De la proporción geométrica 𝑥 ∶ 𝑦 ∷ 2 ∶ 3, además 𝑥 + 𝑦 = 10. Hallar 𝑥 e 𝑦", options: ["𝑥 = −1, 𝑦 = 2", "𝑥 = 4, 𝑦 = 6", "𝑥 = 4, 𝑦 = 3", "𝑥 = 1, 𝑦 = 9"], correctAnswer: "𝑥 = 4, 𝑦 = 6" },
+        { id: 79, question: "De la proporción geométrica 7 ∶ 5 ∷ 𝑎 ∶ 𝑏, además 𝑎 − 𝑏 = 30. Hallar 𝑎 y 𝑏", options: ["𝑎 = 7, 𝑏 = 37", "𝑎 = 5, 𝑏 = 15", "𝑎 = 55, 𝑏 = 25", "𝑎 = 105, 𝑏 = 75"], correctAnswer: "𝑎 = 105, 𝑏 = 75" },
+        { id: 80, question: "De la proporción geométrica 𝑎 ∶ 6 ∷ 𝑏 ∶ 5, además 𝑏 + 5 = 15. Hallar 𝑎", options: ["𝑎 = 12", "𝑎 = −1", "𝑎 = 4", "𝑎 = 7"], correctAnswer: "𝑎 = 12" },
+        { id: 81, question: "De la proporción geométrica 𝑚 ∶ 4 ∷ 𝑛 ∶ 5, además 𝑚 + 𝑛 = 18. Hallar 𝑛", options: ["𝑛 = 7", "𝑛 = −5", "𝑛 = 10", "𝑛 = 1/4"], correctAnswer: "𝑛 = 10" },
+        { id: 82, question: "De la proporción geométrica 𝑎 ∶ 2 ∷ 𝑚 ∶ 3 ∷ 𝑛 ∶ 4, y 𝑎 + 𝑚 + 𝑛 = 36. Hallar 𝑎, 𝑏 𝑦 𝑛", options: ["𝑎 = 8, 𝑚 = 12, 𝑛 = 16", "𝑎 = −1, 𝑚 = 2, 𝑛 = 4", "𝑎 = 2, 𝑚 = 8, 𝑛 = 7", "𝑎 = 0, 𝑚 = 24, 𝑛 = 12"], correctAnswer: "𝑎 = 8, 𝑚 = 12, 𝑛 = 16" },
+        { id: 83, question: "De la proporción geométrica 5 ∶ 𝑐 ∷ 4 ∶ 𝑑 ∷ 6 ∶ 𝑒, y 𝑐 + 𝑑 + 𝑒 = 120. Hallar 𝑐, 𝑑 𝑦 𝑒", options: ["𝑐 = 5, 𝑑 = 4, 𝑒 = 6", "𝑐 = −4, 𝑑 = 3, 𝑒 = 1", "𝑐 = 40, 𝑑 = 32, 𝑒 = 48", "𝑐 = 10, 𝑑 = 20, 𝑒 = 40"], correctAnswer: "𝑐 = 40, 𝑑 = 32, 𝑒 = 48" },
+        { id: 84, question: "De la proporción geométrica 1 ∶ 𝑚 ∷ 2 ∶ 𝑛 ∷ 3 ∶ 𝑥 ∷ 4 ∶ 𝑦, y 𝑚 + 𝑛 + 𝑥 + 𝑦 = 14. Hallar 𝑚, 𝑛, 𝑥 e 𝑦", options: ["𝑚 = 2, 𝑛 = 1, 𝑥 = 4, 𝑦 = 3/5", "𝑚 = 1, 𝑛 = −2, 𝑥 = 0, 𝑦 = 3", "𝑚 = −1, 𝑛 = 3, 𝑥 = 7, 𝑦 = 3/5", "𝑚 = 1 2/5, 𝑛 = 2 4/5, 𝑥 = 4 1/5, 𝑦 = 5 3/5"], correctAnswer: "𝑚 = 1 2/5, 𝑛 = 2 4/5, 𝑥 = 4 1/5, 𝑦 = 5 3/5" },
+        { id: 85, question: "Si 4 libros cuestan 𝐵𝑠. 20. ¿Cuánto costaran 3 docenas de libros?", options: ["𝐵𝑠. 180", "𝐵𝑠. 80", "𝐵𝑠. 240", "𝐵𝑠. 50"], correctAnswer: "𝐵𝑠. 180" },
+        { id: 86, question: "Si una vara de 2.15 𝑚 de longitud da una sombra de 6.45 𝑚, ¿Cuál será la altura de una torre cuya sombra, a la misma hora, es de 51 𝑚?", options: ["40 𝑚", "23 𝑚", "17 𝑚", "3 𝑚"], correctAnswer: "17 𝑚" },
+        { id: 87, question: "Una torre de 25.05 𝑚 de altura da una sombra de 33.40 𝑚. ¿Cuál será, a la misma hora, la sombra de una persona cuya estatura es de 1.80 𝑚?", options: ["1.40 𝑚", "3.0 𝑚", "1.80 𝑚", "2.40 𝑚"], correctAnswer: "2.40 𝑚" },
+        { id: 88, question: "Si 1/2 𝑘𝑔 de carne de pollo cuesta 𝐵𝑠. 8.5 ¿Cuánto costará 5 𝑘𝑔 de pollo?", options: ["𝐵𝑠. 75", "𝐵𝑠. 85", "𝐵𝑠. 145", "𝐵𝑠. 15"], correctAnswer: "𝐵𝑠. 85" },
+        { id: 89, question: "Los 2/5 de capacidad de un estanque son 500 𝐿. ¿Cuál será la capacidad de los 3/8 del mismo estanque?", options: ["468 3/4 𝐿", "400 𝐿", "300 𝐿", "600 𝐿"], correctAnswer: "468 3/4 𝐿" },
+        { id: 90, question: "Los 3/7 de la capacidad de un estanque son 8136 𝐿. Hallar la capacidad del tanque", options: ["15000 𝐿", "1234 𝐿", "18984 𝐿", "1984 𝐿"], correctAnswer: "18984 𝐿" },
+        { id: 91, question: "Dos individuos arriendan una finca. El primero ocupa los 5/11 de la finca y paga 𝐵𝑠. 6000 de alquiler al año. ¿Cuánto paga de alquiler anual el segundo?", options: ["𝐵𝑠. 5270", "𝐵𝑠. 7200", "𝐵𝑠. 4330", "𝐵𝑠. 620"], correctAnswer: "𝐵𝑠. 7200" },
+        { id: 92, question: "Una casa es de dos hermanos. La parte del primero, que es los 5/13 de la casa, está valuada en 𝐵𝑠. 15300. Hallar el valor de la parte del otro hermano", options: ["𝐵𝑠. 1230", "𝐵𝑠. 4480", "𝐵𝑠. 80", "𝐵𝑠. 24480"], correctAnswer: "𝐵𝑠. 24480" },
+        { id: 93, question: "Una cuadrilla de obreros emplea 14 𝑑í𝑎𝑠, trabajando 8 ℎ𝑜𝑟𝑎𝑠 diarias, en realizar cierta obra. Si hubiera trabajado una hora menos al día, ¿en cuántos días habrían terminado la obra?", options: ["16 𝑑í𝑎𝑠", "8 𝑑í𝑎𝑠", "10 𝑑í𝑎𝑠", "11 𝑑í𝑎𝑠"], correctAnswer: "16 𝑑í𝑎𝑠" },
+        { id: 94, question: "9 hombres pueden hacer una obra en 5 días. ¿Cuántos hombres más harían falta para hacer la obra en un día? ¿Cuántos hombres menos para hacerla en 15 días?", options: ["45 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚á𝑠; 3 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚𝑒𝑛𝑜𝑠", "12 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚á𝑠; 4 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚𝑒𝑛𝑜𝑠", "36 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚á𝑠; 6 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚𝑒𝑛𝑜𝑠", "20 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚á𝑠; 2 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚𝑒𝑛𝑜𝑠"], correctAnswer: "36 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚á𝑠; 6 ℎ𝑜𝑚𝑏𝑟𝑒𝑠 𝑚𝑒𝑛𝑜𝑠" },
+        { id: 95, question: "A la velocidad de 30 𝑘𝑚/ℎ un automóvil emplea 8 1/4 horas en ir de una ciudad a otra. ¿Cuánto tiempo menos se hubiera tardado si la velocidad hubiera sido el triple?", options: ["5 1/2 ℎ. 𝑚𝑒𝑛𝑜𝑠", "4 ℎ. 𝑚𝑒𝑛𝑜𝑠", "2 ℎ. 𝑚𝑒𝑛𝑜𝑠", "7 ℎ. 𝑚𝑒𝑛𝑜𝑠"], correctAnswer: "5 1/2 ℎ. 𝑚𝑒𝑛𝑜𝑠" },
+        { id: 96, question: "Una pieza de tela tiene 32.32 𝑚 de largo y 75 𝑐𝑚 de ancho. ¿Cuál será la longitud de otra pieza, de la misma superficie, cuyo ancho es de 80 𝑐𝑚?", options: ["43.30 𝑚", "21.15 𝑚", "10.20 𝑚", "30.30 𝑚"], correctAnswer: "30.30 𝑚" },
+        { id: 97, question: "Una mesa de 6 m de largo y 1.50 m de ancho. ¿Cuánto se debe disminuir la longitud, para que sin variar la superficie, el ancho sea de 2 m?", options: ["2.5 𝑚", "4.5 𝑚", "1.5 𝑚", "3.0 𝑚"], correctAnswer: "1.5 𝑚" },
+        { id: 98, question: "Una fuente da 120 𝐿 de agua en 10 𝑚𝑖𝑛. ¿Cuántos litros más dará en 12 1/12 𝑚𝑖𝑛?", options: ["400 𝐿 𝑚á𝑠", "100 𝐿 𝑚á𝑠", "𝟐𝟓𝟎 𝑳 𝒎á𝒔", "150 𝐿 𝑚á𝑠"], correctAnswer: "𝟐𝟓𝟎 𝑳 𝒎á𝒔" },
+        { id: 99, question: "Un móvil recorre 66.144 𝑚 en 4 𝑚𝑖𝑛. ¿Qué tiempo empleara en recorrer 198.432 𝑚?", options: ["12 𝑚𝑖𝑛", "23 𝑚𝑖𝑛", "4 𝑚𝑖𝑛", "6 𝑚𝑖𝑛"], correctAnswer: "12 𝑚𝑖𝑛" },
+        { id: 100, question: "Un obrero tarda 12 3/5 días en hacer 7/12 de una obra. ¿Cuánto tiempo necesitará para terminar la obra?", options: ["2 𝑑í𝑎𝑠", "7 𝑑í𝑎𝑠", "9 𝑑í𝑎𝑠", "4 𝑑í𝑎𝑠"], correctAnswer: "9 𝑑í𝑎𝑠" }
+    ];
+
+
+    // ***************************************************************
+    // 2. LÓGICA DE SELECCIÓN, CÁLCULO Y ENVÍO
+    // ***************************************************************
+
+    let currentQuizQuestions = [];
+    let scoreData = { score: 0, total: 0, percentage: 0, results: [] };
+    const MAX_QUESTIONS = quizData.length;
+
+    document.getElementById('totalQuestionsAvailable').textContent = MAX_QUESTIONS;
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function generateQuiz() {
+        const numInput = document.getElementById('numQuestions');
+        let numQuestions = parseInt(numInput.value);
+
+        // 1. Validación de la cantidad de preguntas
+        if (isNaN(numQuestions) || numQuestions < 1) {
+            numQuestions = 1;
+        } else if (numQuestions > MAX_QUESTIONS) {
+            numQuestions = MAX_QUESTIONS;
+        }
+        numInput.value = numQuestions; // Actualizar el input con el valor validado
+
+        // 2. Actualizar el display de preguntas cargadas
+        document.getElementById('currentLoadedQuestions').textContent = numQuestions;
+
+        // 3. Mezclar y seleccionar las preguntas
+        shuffleArray(quizData);
+        currentQuizQuestions = quizData.slice(0, numQuestions);
+        
+        const quizForm = document.getElementById('quizForm');
+        quizForm.innerHTML = ''; // Limpiar el formulario anterior
+        document.getElementById('results').style.display = 'none'; // Ocultar resultados
+        document.getElementById('sendBtn').style.display = 'none'; // Ocultar botón de envío
+
+        // 4. Renderizar las preguntas
+        currentQuizQuestions.forEach((q, index) => {
+            const questionNumber = index + 1;
+            const questionBlock = document.createElement('div');
+            questionBlock.classList.add('question-block');
+            
+            let html = `<div class="question-text">${questionNumber}.- ${q.question}</div><div class="options">`;
+            
+            // Mezclamos las opciones
+            let shuffledOptions = [...q.options];
+            shuffleArray(shuffledOptions);
+
+            shuffledOptions.forEach((option, optionIndex) => {
+                const radioName = `q${q.id}`;
+                const optionId = `q${q.id}opt${optionIndex}`;
+
+                html += `
+                    <label for="${optionId}">
+                        <input type="radio" id="${optionId}" name="${radioName}" value="${option}">
+                        ${option}
+                    </label>
+                `;
+            });
+
+            html += `</div>`;
+            questionBlock.innerHTML = html;
+            quizForm.appendChild(questionBlock);
+        });
+
+        // Asegurar que el scroll esté arriba para el nuevo examen
+        window.scrollTo(0, 0);
+    }
+
+    function calculateScore() {
+        if (currentQuizQuestions.length === 0) {
+            alert("Por favor, cargue el examen primero.");
+            return;
+        }
+
+        const quizForm = document.getElementById('quizForm');
+        const resultsDiv = document.getElementById('results');
+        const totalQuestions = currentQuizQuestions.length;
+        let score = 0;
+        let detailedResults = [];
+        
+        currentQuizQuestions.forEach((q, index) => {
+            const radioName = `q${q.id}`;
+            const selectedOption = quizForm.elements[radioName];
+            const questionBlock = quizForm.children[index];
+            const questionNumber = index + 1;
+            
+            // 1. Limpiar estilos y feedback anteriores
+            questionBlock.classList.remove('correct', 'incorrect');
+            const feedbackElement = questionBlock.querySelector('.correct-answer');
+            if (feedbackElement) { feedbackElement.remove(); }
+            Array.from(questionBlock.querySelectorAll('label')).forEach(label => {
+                label.style.fontWeight = 'normal';
+                label.style.backgroundColor = 'transparent';
+            });
+
+            let userAnswer = 'No Respondida';
+            let isCorrect = false;
+
+            if (selectedOption && selectedOption.value) {
+                userAnswer = selectedOption.value;
+                const correctAnswer = q.correctAnswer;
+                
+                if (userAnswer === correctAnswer) {
+                    score++;
+                    isCorrect = true;
+                }
+            }
+
+            // 2. Aplicar estilos y mostrar respuesta correcta
+            if (isCorrect) {
+                questionBlock.classList.add('correct');
+            } else {
+                questionBlock.classList.add('incorrect');
+                
+                const answerFeedback = document.createElement('div');
+                answerFeedback.classList.add('correct-answer');
+                answerFeedback.innerHTML = `Respuesta Correcta: ${q.correctAnswer}`;
+                questionBlock.appendChild(answerFeedback);
+
+                Array.from(questionBlock.querySelectorAll(`input[name="${radioName}"]`)).forEach(input => {
+                    const label = input.parentElement;
+                    if (input.checked) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#f0c0c0';
+                    }
+                    if (input.value === q.correctAnswer) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#c3e6cb';
+                    }
+                });
+            }
+
+            // 3. Almacenar resultados detallados
+            detailedResults.push({
+                number: questionNumber,
+                question: q.question,
+                userAnswer: userAnswer,
+                correctAnswer: q.correctAnswer,
+                isCorrect: isCorrect
+            });
+        });
+
+        // 4. Actualizar la variable de resultados globales
+        const percentage = (score / totalQuestions) * 100;
+        scoreData = { score: score, total: totalQuestions, percentage: percentage, results: detailedResults };
+
+        // 5. Mostrar resultados en pantalla
+        resultsDiv.innerHTML = `Puntuación Final: ${score} / ${totalQuestions} preguntas (${percentage.toFixed(2)}%)`;
+        resultsDiv.style.display = 'block';
+        resultsDiv.classList.remove('incorrect', 'correct');
+        // Usar un criterio de aprobación simple (ej. 70%)
+        resultsDiv.classList.add(score >= (totalQuestions * 0.70) ? 'correct' : 'incorrect'); 
+        
+        // 6. Mostrar botón de envío y desplazar
+        document.getElementById('sendBtn').style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function sendResults() {
+        if (!scoreData || scoreData.results.length === 0 || scoreData.total === 0) {
+            alert("Primero debe calificar el examen.");
+            return;
+        }
+
+        let bodyContent = `Resultados del Examen de Aritmética (Total: ${scoreData.total} preguntas):\n\n`;
+        bodyContent += `Puntuación: ${scoreData.score} de ${scoreData.total} (${scoreData.percentage.toFixed(2)}%)\n`;
+        bodyContent += `---------------------------------------------------\n\n`;
+
+        scoreData.results.forEach(res => {
+            const status = res.isCorrect ? "CORRECTA" : "INCORRECTA";
+            // Escapar saltos de línea y el caracter '&' para el cuerpo del mailto
+            const questionText = res.question.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const userAnswerText = res.userAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const correctAnswerText = res.correctAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+
+            bodyContent += `Pregunta ${res.number}: ${questionText}\n`;
+            bodyContent += `Respuesta del Usuario: ${userAnswerText}\n`;
+            bodyContent += `Respuesta Correcta: ${correctAnswerText}\n`;
+            bodyContent += `Estado: ${status}\n\n`;
+        });
+
+        const subject = encodeURIComponent(`Resultados Examen de Aritmética: ${scoreData.score}/${scoreData.total}`);
+        const body = encodeURIComponent(bodyContent);
+        
+        // Construir el enlace mailto
+        const mailtoLink = `mailto:${DESTINATION_EMAIL}?subject=${subject}&body=${body}`;
+
+        // Abrir el cliente de correo
+        window.location.href = mailtoLink;
+
+        alert(`Se abrirá su aplicación de correo con los resultados listos para enviar a ${DESTINATION_EMAIL}. Por favor, complete el envío manualmente.`);
+    }
+
+    // Inicializar el examen al cargar la página (carga 20 por defecto)
+    window.onload = generateQuiz;
+</script>
+
+</body>
+</html>
